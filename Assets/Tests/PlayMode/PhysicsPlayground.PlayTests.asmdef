@@ -1,0 +1,5 @@
+{
+  "name": "PhysicsPlayground.PlayTests",
+  "references": ["PhysicsPlayground.Runtime"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}

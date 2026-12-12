@@ -1,0 +1,6 @@
+﻿<Solution>
+  <Project Path="PhysicsPlayground.Tests.csproj" />
+  <Project Path="PhysicsPlayground.Runtime.csproj" />
+  <Project Path="Assembly-CSharp-Editor.csproj" />
+  <Project Path="PhysicsPlayground.PlayTests.csproj" />
+</Solution>

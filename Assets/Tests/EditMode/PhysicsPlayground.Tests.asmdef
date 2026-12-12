@@ -1,0 +1,6 @@
+{
+  "name": "PhysicsPlayground.Tests",
+  "references": ["PhysicsPlayground.Runtime", "Unity.XR.ARFoundation", "Unity.XR.ARSubsystems", "Unity.XR.CoreUtils"],
+  "includePlatforms": ["Editor"],
+  "optionalUnityReferences": ["TestAssemblies"]
+}
