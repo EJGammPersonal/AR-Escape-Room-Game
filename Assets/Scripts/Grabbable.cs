@@ -72,6 +72,9 @@ namespace PhysicsPlayground
         /// <summary>Puts the object back where it was placed in the editor, at rest.</summary>
         public void ResetToStart()
         {
+            // A manager may call this before an inactive object's Awake has initialized its Rigidbody.
+            if (!gameObject.activeInHierarchy || body == null) return;
+
             IsHeld = false;
             body.useGravity = startGravity;
             if (!startKinematic && stepsUntilRelease == 0)
@@ -89,7 +92,6 @@ namespace PhysicsPlayground
             body.position = transform.position;
             body.rotation = transform.rotation;
         }
-
         void FixedUpdate()
         {
             if (stepsUntilRelease > 0 && --stepsUntilRelease == 0)

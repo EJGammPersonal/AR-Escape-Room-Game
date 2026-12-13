@@ -200,7 +200,7 @@ namespace PhysicsPlayground
                 if (placed) interactor.TryGrab(point);
                 //if (placed) interactor.TryActivateToggle(point);
                 else if (!TryPlace(point))
-                    Say(editorMode ? "Click on the open floor." : "No floor there yet. Scan the floor slowly, then tap it.");
+                    Say(editorMode ? "Click on an Open Area" : "No floor there yet. Give the Camera time to Detect it");
             }
             else if (down && interactor.Held != null) interactor.Drag(point);
             else if (!down && pointerWasDown && interactor.Held != null)
@@ -244,8 +244,8 @@ namespace PhysicsPlayground
 
         void Render(string warning)
         {
-            if (!started) { ui.Buttons("Start", null, null); ui.Status("", null); return; }
-            ui.Buttons(placed ? "Reset objects" : null, placed ? "Move play area" : null,
+            if (!started) { ui.Buttons("Open Rift", null, null); ui.Status("", null); return; }
+            ui.Buttons(placed ? "Restart" : null, placed ? "Move Area" : null,
                 editorMode ? null : PlaneVisual.Visible ? "Hide planes" : "Show planes");
             string line = Time.time < messageUntil ? message : Hint();
             ui.Status(line, warning);
@@ -256,10 +256,10 @@ namespace PhysicsPlayground
             if (!placed) return editorMode ? "Some Objects are more useful to the other you than yourself!" :
                 "Try experimenting with foreign resources";
             if (playArea.Objects.Length == 0) return "The Area is Empty";
-            if (interactor.Held != null) return $"Carrying {interactor.Held.name}. Let go slowly to drop it, Releasing while moving rolls.";
+            if (interactor.Held != null) return $"Carrying {interactor.Held.name}. Release the object by lifting your Finger.";
             var spot = playArea.pinSpot != null ? playArea.pinSpot.position : playArea.transform.position;
             Vector3 offset = Vector3.ProjectOnPlane(spot - arCamera.transform.position, Vector3.up);
-            return $"Drag an object to carry it. You are {offset.magnitude:0.0} center.";
+            return $"Time to Plan your escape...";
         }
 
         void Say(string value) { message = value; messageUntil = Time.time + 3f; }

@@ -17,6 +17,14 @@ TagManager:
   - Toiletporter
   - InComplete
   - Complete
+  - Shelf
+  - Bed
+  - Hole
+  - Toilet
+  - Cauldron
+  - Shock
+  - Magazine
+  - CrystalBall
   layers:
   - Default
   - TransparentFX

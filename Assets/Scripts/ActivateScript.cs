@@ -1,55 +1,74 @@
+using System.Collections;
 using UnityEngine;
-namespace PhysicsPlayground
-{
-    
-
+using UnityEngine.InputSystem;
 public class ActivateScript : MonoBehaviour
-
-
 {
-    public GameObject activatebutton;
-    public GameObject objectToActivate;
-    public GameObject objectToDeactivate;
-    public bool activeSwitch = true;
-    public float activateDelay = 2f; // Delay in seconds before the object can be activated again
+	[SerializeField] private GameObject objectToActivate;
+	[SerializeField] private float activeSeconds = 3f;
 
-    public void Update()
-    {
-        
-    }
+	private Renderer targetRenderer;
+	private Coroutine resetRoutine;
 
-        public void OnTriggerEnter(Collider collision)
-        {
-            if(collision.gameObject.CompareTag("Transportable"))
-            {
-                objectToActivate.SetActive(true);
-            }
-        }
+	private void Awake()
+	{
+		targetRenderer = GetComponent<Renderer>();
+		SetColor(Color.red);
 
-        public void OnTriggerExit(Collider collision)
-        {
-            if (collision.gameObject.CompareTag("Transportable"))
-            {
-                objectToActivate.SetActive(false);
-            }
-            
-        }
-    //     public void ActivateToggle()
-    // {
-    //     if (activeSwitch == true) 
-    //     {
-    //         objectToActivate.SetActive(true); 
-    //         activeSwitch = false;
-    //         activateDelay = Time.time + 2f;
-    //     }
-    //     else if (activeSwitch == false)
-    //     {
-    //         objectToActivate.SetActive(false);      
-    //         activeSwitch = true;
-    //         activateDelay = Time.time + 2f;
-    //     }
+		if (objectToActivate != null)
+			objectToActivate.SetActive(false);
+	}
 
-    // }
-}
+	private void Update()
+	{
+		Touchscreen touchscreen = Touchscreen.current;
+		if (touchscreen != null)
+		{
+			foreach (UnityEngine.InputSystem.Controls.TouchControl touch in touchscreen.touches)
+			{
+				if (touch.press.wasPressedThisFrame)
+					TryActivateAt(touch.position.ReadValue());
+			}
+		}
 
+		Mouse mouse = Mouse.current;
+		if (mouse != null && mouse.leftButton.wasPressedThisFrame)
+			TryActivateAt(mouse.position.ReadValue());
+	}
+
+	private void TryActivateAt(Vector2 screenPosition)
+	{
+		Camera arCamera = Camera.main;
+		if (arCamera == null)
+			return;
+
+		Ray ray = arCamera.ScreenPointToRay(screenPosition);
+		if (Physics.Raycast(ray, out RaycastHit hit) &&
+			hit.collider.GetComponentInParent<ActivateScript>() == this)
+		{
+			if (resetRoutine != null)
+				StopCoroutine(resetRoutine);
+
+			resetRoutine = StartCoroutine(ActivateForAWhile());
+		}
+	}
+
+	private IEnumerator ActivateForAWhile()
+	{
+		SetColor(Color.green);
+		if (objectToActivate != null)
+			objectToActivate.SetActive(true);
+
+		yield return new WaitForSeconds(activeSeconds);
+
+		if (objectToActivate != null)
+			objectToActivate.SetActive(false);
+		SetColor(Color.red);
+		resetRoutine = null;
+	}
+
+	private void SetColor(Color color)
+	{
+		if (targetRenderer != null)
+			targetRenderer.material.color = color;
+	}
 }

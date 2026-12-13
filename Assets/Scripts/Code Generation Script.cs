@@ -1,17 +1,22 @@
 using UnityEngine;
-using UnityEngine.UI;
 
 public class CodeGenerationScript : MonoBehaviour
 {
         public GameObject SafeCodeText;
-        public Text SafeText;
+        public TMPro.TMP_Text SafeText;
         public int SafeInt;
         public int SafeCode;
 
     public void Awake()
     {
-        SafeInt = Random.Range(1, 1000);
+        SafeText = SafeCodeText.GetComponent<TMPro.TMP_Text>();
+        SafeInt = Random.Range(1000, 10000);
         SafeText.text = $"{SafeInt}";
         SafeCode = SafeInt;
+    }
+
+    public int GetGeneratedCode()
+    {
+        return SafeCode;
     }
 }

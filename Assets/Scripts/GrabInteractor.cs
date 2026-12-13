@@ -65,8 +65,6 @@ namespace PhysicsPlayground
             if (!Physics.Raycast(ray, out var hit, reach, Physics.DefaultRaycastLayers, QueryTriggerInteraction.Ignore)) return false;
             var activateable = hit.collider.GetComponentInParent<ActivateScript>();
             if (activateable == null) return false;
-
-            if (Time.time < activateable.activateDelay) return false;
             activatePressed = activateable;
             holdDistance = hit.distance;
             Debug.Log("TryActivate called");

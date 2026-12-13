@@ -7,7 +7,7 @@ public class Toiletporter : MonoBehaviour
     public Transform item;
      public void OnCollisionEnter(Collision collision)
         {
-            if(collision.gameObject.CompareTag("Teleporter"))
+            if(collision.gameObject.CompareTag("Toiletporter"))
             {   
                 Debug.Log("TeleporterActive");
                 item.position = teleporter.position;
