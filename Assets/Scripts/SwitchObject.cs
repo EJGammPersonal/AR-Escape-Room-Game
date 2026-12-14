@@ -6,6 +6,7 @@ public class SwitchObject : MonoBehaviour
     public GameObject DisabledObject;
     public GameObject DisabledObject2;
     public GameObject ActivatedObject;
+    public GameObject ActivatedObject2;
     public Deactivatescript deactivatescript;
     public ProgressCheck progressCheck;
 
@@ -17,6 +18,8 @@ public class SwitchObject : MonoBehaviour
             Destroy(DisabledObject);
             Destroy(DisabledObject2);
             ActivatedObject.SetActive(true);
+            ActivatedObject2.SetActive(true);
+
             progressCheck.crystalCode = true;
         }
     }
