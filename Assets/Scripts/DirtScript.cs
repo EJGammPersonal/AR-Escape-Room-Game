@@ -2,16 +2,21 @@ using UnityEngine;
 
 public class DirtScript : MonoBehaviour
 {
-    public GameObject Tool;
+    public GameObject MainObject;
     public GameObject DisabledObject;
-    public GameObject EnabledObject;
+    public GameObject ActivatedObject;
+    public Deactivatescript deactivatescript;
+    public ProgressCheck progressCheck;
+
     public void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == Tool)
+        if (other.gameObject == MainObject)
         {
-            Debug.Log("Crystal Ball Added");
+            Debug.Log("DirtScriptTriggered");
+            Destroy(MainObject);
             DisabledObject.SetActive(false);
-            EnabledObject.SetActive(true);
+            ActivatedObject.SetActive(true);
+            progressCheck.dirtDug = true;
         }
     }
 }

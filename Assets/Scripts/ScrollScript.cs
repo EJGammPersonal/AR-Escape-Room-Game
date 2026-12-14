@@ -2,20 +2,22 @@ using UnityEngine;
 
 public class ScrollScript : MonoBehaviour
 {
-    public GameObject Tool;
+    public GameObject MainObject;
     public GameObject DisabledObject;
     public GameObject DisabledObject2;
     public GameObject EnabledObject;
     public Transform spawnTransform;
+    public ProgressCheck progressCheck;
     public void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == Tool)
+        if (other.gameObject == MainObject)
         {
-            Debug.Log("Crystal Ball Added");
+            EnabledObject.SetActive(true);
+            EnabledObject.transform.position = DisabledObject.transform.position;
+            Debug.Log("Tome Added");
             DisabledObject.SetActive(false);
             DisabledObject2.SetActive(false);
-            EnabledObject.SetActive(true);
-            EnabledObject.transform.position = spawnTransform.position;
+            progressCheck.completedTome = true;
         }
     }
 }

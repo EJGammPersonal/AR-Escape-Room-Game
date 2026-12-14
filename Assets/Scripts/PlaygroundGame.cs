@@ -38,9 +38,10 @@ namespace PhysicsPlayground
         readonly List<ARRaycastHit> planeHits = new List<ARRaycastHit>();
         PlaygroundUI ui;
         ARAnchor anchor;
-        bool editorMode, arRunning, started, placed, pointerWasDown;
+        bool editorMode, arRunning, started, placed, pointerWasDown, menuOpen, escaped;
         float practiceYaw, practicePitch, messageUntil;
         string message = "";
+        GUIStyle escapeTitleStyle, playAgainStyle;
 
         public bool Placed => placed;
         public bool Started => started;
@@ -63,12 +64,18 @@ namespace PhysicsPlayground
         void Primary()
         {
             if (!started) { if (editorMode) BeginPlaying(); else StartCoroutine(StartAR()); }
-            else if (placed) { interactor.Cancel(); playArea.ResetObjects(); Say("Everything is back where it started."); }
+            else if (placed && !menuOpen) menuOpen = true;
+            else if (placed)
+            {
+                menuOpen = false;
+                interactor.Cancel(); playArea.ResetObjects(); Say("Everything is back where it started.");
+            }
         }
 
         void Secondary()
         {
-            if (!placed) return;
+            if (!placed || !menuOpen) return;
+            menuOpen = false;
             interactor.Cancel();
             playArea.ResetObjects();
             playArea.gameObject.SetActive(false);
@@ -79,8 +86,77 @@ namespace PhysicsPlayground
 
         void TogglePlanes()
         {
+            if (menuOpen) { menuOpen = false; return; }
             PlaneVisual.Visible = !PlaneVisual.Visible;
             Say(PlaneVisual.Visible ? "Planes shown." : "Planes hidden. Their colliders are still there.");
+        }
+
+        /// <summary>Replaces the game controls with the escape screen.</summary>
+        public void YouEscaped()
+        {
+            escaped = true;
+            menuOpen = false;
+            interactor.Cancel();
+        }
+
+        void OnGUI()
+        {
+            if (!escaped) return;
+
+            float width = Mathf.Min(Screen.width * 0.86f, 620f);
+            float height = Mathf.Min(Screen.height * 0.82f, 560f);
+            var panel = new Rect((Screen.width - width) * 0.5f, (Screen.height - height) * 0.5f, width, height);
+            var oldColor = GUI.color;
+            GUI.color = new Color(0.20f, 0.23f, 0.27f);
+            GUI.Box(panel, GUIContent.none);
+            GUI.color = oldColor;
+
+            escapeTitleStyle ??= new GUIStyle(GUI.skin.label)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp((int)(width * 0.075f), 24, 48),
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white }
+            };
+            playAgainStyle ??= new GUIStyle(GUI.skin.button)
+            {
+                alignment = TextAnchor.MiddleCenter,
+                fontSize = Mathf.Clamp((int)(width * 0.055f), 20, 36),
+                fontStyle = FontStyle.Bold,
+                normal = { textColor = Color.white },
+                hover = { textColor = Color.white },
+                active = { textColor = Color.white }
+            };
+
+            float titleHeight = height * 0.23f;
+            var title = new Rect(panel.x + width * 0.08f, panel.y + height * 0.16f, width * 0.84f, titleHeight);
+            GUI.color = new Color(1f, 0.43f, 0.12f);
+            GUI.Box(title, GUIContent.none);
+            GUI.color = oldColor;
+            GUI.Label(title, "You(s) Escaped!", escapeTitleStyle);
+
+            var button = new Rect(panel.x + width * 0.18f, panel.y + height * 0.62f, width * 0.64f, height * 0.16f);
+            GUI.color = new Color(1f, 0.43f, 0.12f);
+            bool playAgain = GUI.Button(button, "Play Again?", playAgainStyle);
+            GUI.color = oldColor;
+            if (playAgain) ResetWholeGame();
+        }
+
+        void ResetWholeGame()
+        {
+            interactor.Cancel();
+            playArea.ResetObjects();
+            playArea.gameObject.SetActive(false);
+            if (anchor != null) anchors.TryRemoveAnchor(anchor);
+            anchor = null;
+            placed = started = menuOpen = escaped = pointerWasDown = false;
+            if (arRunning)
+            {
+                session.gameObject.SetActive(false);
+                xrOrigin.SetActive(false);
+                arRunning = false;
+            }
+            ShowIntro();
         }
 
         // ---------------------------------------------------------------- Starting
@@ -184,6 +260,7 @@ namespace PhysicsPlayground
 
         void Update()
         {
+            if (escaped) return;
             if (editorMode && started) MovePracticeCamera();
             FollowAnchor();
             bool tracking = TrackingOK(out string trackingAdvice);
@@ -207,7 +284,7 @@ namespace PhysicsPlayground
             {
                 string name = interactor.Held.name;
                 float speed = Mathf.Min(interactor.FingerSpeed, interactor.Held.maxThrowSpeed);
-                Say(interactor.Release() ? $"Rolled {name} at {speed:0.0} m/s." : $"Dropped {name}.");
+                Say(interactor.Release() ? $"Released {name} at {speed:0.0} m/s." : $"Dropped {name}.");
             }
             pointerWasDown = down;
 
@@ -244,9 +321,11 @@ namespace PhysicsPlayground
 
         void Render(string warning)
         {
+            if (escaped) return;
             if (!started) { ui.Buttons("Open Rift", null, null); ui.Status("", null); return; }
-            ui.Buttons(placed ? "Restart" : null, placed ? "Move Area" : null,
-                editorMode ? null : PlaneVisual.Visible ? "Hide planes" : "Show planes");
+            ui.Buttons(placed ? menuOpen ? "Restart" : "Menu" : null,
+                placed && menuOpen ? "Move Area" : null,
+                placed && menuOpen ? "Back" : !editorMode ? PlaneVisual.Visible ? "Hide planes" : "Show planes" : null);
             string line = Time.time < messageUntil ? message : Hint();
             ui.Status(line, warning);
         }
@@ -259,7 +338,7 @@ namespace PhysicsPlayground
             if (interactor.Held != null) return $"Carrying {interactor.Held.name}. Release the object by lifting your Finger.";
             var spot = playArea.pinSpot != null ? playArea.pinSpot.position : playArea.transform.position;
             Vector3 offset = Vector3.ProjectOnPlane(spot - arCamera.transform.position, Vector3.up);
-            return $"Time to Plan your escape...";
+            return $"Take You time to Plan your escape...";
         }
 
         void Say(string value) { message = value; messageUntil = Time.time + 3f; }

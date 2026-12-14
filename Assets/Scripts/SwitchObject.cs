@@ -2,21 +2,22 @@ using UnityEngine;
 
 public class SwitchObject : MonoBehaviour
 {
-    public GameObject CrystalBall;
-    public GameObject Bulb;
-    public GameObject Bulball;
-    public GameObject SafeCode;
+    public GameObject MainObject;
+    public GameObject DisabledObject;
+    public GameObject DisabledObject2;
+    public GameObject ActivatedObject;
     public Deactivatescript deactivatescript;
+    public ProgressCheck progressCheck;
 
     public void OnTriggerEnter(Collider other)
     {
-        if (other.gameObject == CrystalBall)
+        if (other.gameObject == MainObject)
         {
-            Debug.Log("Crystal Ball Added");
-            Destroy(CrystalBall);
-            Bulb.SetActive(false);
-            Bulball.SetActive(true);
-            SafeCode.SetActive(true);
+            ActivatedObject.SetActive(true);
+            Destroy(DisabledObject);
+            Destroy(DisabledObject2);
+            ActivatedObject.SetActive(true);
+            progressCheck.crystalCode = true;
         }
     }
 }

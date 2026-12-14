@@ -3,7 +3,7 @@ using UnityEngine;
 public class Destroyer : MonoBehaviour
 {
     public GameObject Poster; 
-    void OnCollisionEnter(Collision collision)
+    void OnTriggerEnter(Collider collision)
     {
         if (collision.gameObject.CompareTag("Poster"))
         {

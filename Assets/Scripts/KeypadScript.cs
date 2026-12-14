@@ -1,141 +1,116 @@
 using UnityEngine;
-using UnityEngine.UI;
 using System.Collections;
+using UnityEngine.InputSystem;
+using TMPro;
 public class KeypadScript : MonoBehaviour
 {
-    public bool opened;
-    public Text SafeCode;
-    public string Digits;
-    public Text EntryDisplay;
-    public Camera playerCamera;
-    public Light[] indicatorLights;
-    public GameObject objectToActivate;
-    public float wrongCodeDelay = 2f;
+	[Header("Code")]
+	[SerializeField] private CodeGenerationScript codeGenerator;
 
-    private Color[] originalLightColors;
-    private bool resetting;
+	[Header("AR input")]
+	[SerializeField] private Camera arCamera;
+	[SerializeField] private float raycastDistance = 20f;
 
-    private void Awake()
-    {
-        if (playerCamera == null)
-            playerCamera = Camera.main;
+	[Header("Feedback")]
+	[SerializeField] private Renderer[] lights = new Renderer[4];
+	[SerializeField] private Color waitingColor = Color.white;
+	[SerializeField] private Color pressedColor = Color.yellow;
+	[SerializeField] private Color correctColor = Color.green;
+	[SerializeField] private Color incorrectColor = Color.red;
+	[SerializeField] private float incorrectResetDelay = 2f;
+	[SerializeField] private GameObject objectToEnable;
+    public ProgressCheck progressCheck;
+	private string enteredCode = string.Empty;
+	private int password;
+	private bool isComplete;
 
-        if (indicatorLights != null)
-        {
-            originalLightColors = new Color[indicatorLights.Length];
-            for (int i = 0; i < indicatorLights.Length; i++)
-            {
-                if (indicatorLights[i] != null)
-                    originalLightColors[i] = indicatorLights[i].color;
-            }
-        }
+	private void Start()
+	{
+		if (arCamera == null)
+			arCamera = Camera.main;
 
-        if (objectToActivate != null)
-            objectToActivate.SetActive(false);
+		if (codeGenerator != null)
+			password = codeGenerator.GetGeneratedCode();
+		else
+			Debug.LogError("Assign a CodeGenerationScript to the keypad.", this);
 
-        UpdateEntryDisplay();
-    }
+		if (objectToEnable != null)
+			objectToEnable.SetActive(false);
 
-    private void Update()
-    {
-        if (opened || resetting || playerCamera == null || !Input.GetMouseButtonDown(0))
-            return;
+		SetLightCount(0, waitingColor);
+	}
 
-        Ray ray = playerCamera.ScreenPointToRay(Input.mousePosition);
-        RaycastHit hit;
-        if (Physics.Raycast(ray, out hit))
-            PressButton(hit.collider.gameObject.name);
-    }
+	private void Update()
+	{
+		if (isComplete || arCamera == null)
+			return;
 
-    // Name each keypad button collider with its digit (0 through 9).
-    public void PressButton(string buttonName)
-    {
-        if (opened || resetting || string.IsNullOrEmpty(buttonName))
-            return;
+		Vector2 screenPosition;
+		if (Touchscreen.current != null && Touchscreen.current.primaryTouch.press.wasPressedThisFrame)
+		{
+			screenPosition = Touchscreen.current.primaryTouch.position.ReadValue();
+		}
+		else if (Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame)
+		{
+			screenPosition = Mouse.current.position.ReadValue();
+		}
+		else
+		{
+			return;
+		}
 
-        int value = -1;
-        foreach (char character in buttonName)
-        {
-            if (character >= '0' && character <= '9')
-            {
-                value = character - '0';
-                break;
-            }
-        }
+		Ray ray = arCamera.ScreenPointToRay(screenPosition);
+		if (Physics.Raycast(ray, out RaycastHit hit, raycastDistance))
+		{
+			KeypadButtons keypadButton = hit.collider.GetComponentInParent<KeypadButtons>();
+			if (keypadButton != null)
+				PressKey(keypadButton.button);
+		}
+	}
 
-        if (value < 0)
-            return;
+	private void PressKey(char key)
+	{
+		if (isComplete || enteredCode.Length >= 4 || key < '0' || key > '9')
+			return;
 
-        string correctCode = SafeCode == null ? string.Empty : SafeCode.text.Trim();
-        int maxDigits = Mathf.Min(4, indicatorLights == null ? 4 : indicatorLights.Length);
-        if (correctCode.Length == 0 || (Digits != null && Digits.Length >= maxDigits) ||
-            (Digits != null && Digits.Length >= correctCode.Length))
-            return;
+		enteredCode += key;
+		SetLightCount(enteredCode.Length, pressedColor);
 
-        Digits = (Digits ?? string.Empty) + value.ToString();
-        SetLightColor(Digits.Length - 1, Color.yellow);
-        UpdateEntryDisplay();
+		if (enteredCode.Length < 4)
+			return;
 
-        if (Digits.Length == correctCode.Length)
-        {
-            if (Digits == correctCode)
-                Unlock();
-            else
-                StartCoroutine(ResetAfterWrongCode());
-        }
-    }
+		if (int.TryParse(enteredCode, out int enteredNumber) && enteredNumber == password)
+		{
+			isComplete = true;
+			SetLightCount(4, correctColor);
+			if (objectToEnable != null)
+				objectToEnable.SetActive(true);
+                progressCheck.keySpawned = true;
 
-    private void Unlock()
-    {
-        opened = true;
-        SetAllLights(Color.green);
-        if (objectToActivate != null)
-            objectToActivate.SetActive(true);
-    }
+		}
+		else
+		{
+			SetLightCount(4, incorrectColor);
+			StartCoroutine(ResetAfterDelay());
+		}
+	}
 
-    private IEnumerator ResetAfterWrongCode()
-    {
-        resetting = true;
-        SetAllLights(Color.red);
-        yield return new WaitForSeconds(wrongCodeDelay);
+	private void SetLightCount(int count, Color activeColor)
+	{
+		if (lights == null)
+			return;
 
-        Digits = string.Empty;
-        UpdateEntryDisplay();
-        RestoreLightColors();
-        resetting = false;
-    }
+		for (int i = 0; i < lights.Length; i++)
+		{
+			if (lights[i] != null)
+				lights[i].material.color = i < count ? activeColor : waitingColor;
+		}
+	}
 
-    private void UpdateEntryDisplay()
-    {
-        if (EntryDisplay != null)
-            EntryDisplay.text = Digits;
-    }
-
-    private void SetLightColor(int index, Color color)
-    {
-        if (indicatorLights != null && index >= 0 && index < indicatorLights.Length && indicatorLights[index] != null)
-            indicatorLights[index].color = color;
-    }
-
-    private void SetAllLights(Color color)
-    {
-        if (indicatorLights == null)
-            return;
-
-        for (int i = 0; i < indicatorLights.Length; i++)
-            SetLightColor(i, color);
-    }
-
-    private void RestoreLightColors()
-    {
-        if (indicatorLights == null || originalLightColors == null)
-            return;
-
-        for (int i = 0; i < indicatorLights.Length; i++)
-        {
-            if (indicatorLights[i] != null)
-                indicatorLights[i].color = originalLightColors[i];
-        }
-    }
-
+	private IEnumerator ResetAfterDelay()
+	{
+		yield return new WaitForSeconds(incorrectResetDelay);
+		enteredCode = string.Empty;
+		SetLightCount(0, waitingColor);
+	}
 }

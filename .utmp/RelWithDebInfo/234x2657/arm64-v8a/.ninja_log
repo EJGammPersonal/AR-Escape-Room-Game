@@ -1,0 +1,12 @@
+# ninja log v5
+136	1145	8189037887124661	FramePacing/CMakeFiles/swappywrapper.dir/UnitySwappyWrapper.cpp.o	9042eb8ac2f2fbb0
+1173	2791	8189037901802827	C:/Users/ewang/Documents/AR Physics/PhysicsPlayground-Week-6-Starter/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/234x2657/obj/arm64-v8a/libswappywrapper.so	4200f3972bac214e
+45	4373	8189037919413708	GameActivity/CMakeFiles/game.dir/UGAInputKeyEvent.cpp.o	8b140d54f94f77c9
+61	4393	8189037919623436	GameActivity/CMakeFiles/game.dir/UGAEntry.cpp.o	a6cbfca6dabacf24
+94	4462	8189037920189207	GameActivity/CMakeFiles/game.dir/UGAInputMotionEvent.cpp.o	642f6d0746c6b922
+32	4482	8189037920534700	GameActivity/CMakeFiles/game.dir/UGAConfiguration.cpp.o	c18aed051f96c2d3
+2	4818	8189037923806632	GameActivity/CMakeFiles/game.dir/UGADebug.cpp.o	ff132ea638c1ec88
+76	5125	8189037927277348	GameActivity/CMakeFiles/game.dir/UGAInput.cpp.o	e0e3724eeda8f3e9
+117	5170	8189037927749166	GameActivity/CMakeFiles/game.dir/UGASoftKeyboard.cpp.o	e8d1b064c9533074
+19	5291	8189037928804562	GameActivity/CMakeFiles/game.dir/UGAApplication.cpp.o	8ebaadcccd979c42
+5292	5488	8189037930852860	C:/Users/ewang/Documents/AR Physics/PhysicsPlayground-Week-6-Starter/Library/Bee/Android/Prj/IL2CPP/Gradle/unityLibrary/build/intermediates/cxx/RelWithDebInfo/234x2657/obj/arm64-v8a/libgame.so	ce60e11259d11120

@@ -9,10 +9,10 @@ namespace PhysicsPlayground
     /// <summary>Screen-space interface: a status panel, an instruction card and a row of buttons.</summary>
     public sealed class PlaygroundUI : MonoBehaviour
     {
-        public static readonly Color Ink = new Color(0.035f, 0.075f, 0.12f, 0.9f);
-        public static readonly Color Mint = new Color(0.3f, 1f, 0.8f);
+        public static readonly Color Ink = new Color(0.16f, 0.19f, 0.22f, 0.9f);
+        public static readonly Color Mint = new Color(1f, 0.45f, 0.1f);
         public static readonly Color Amber = new Color(1f, 0.72f, 0.2f);
-        static readonly Color Slate = new Color(0.18f, 0.27f, 0.34f);
+        static readonly Color Slate = new Color(0.32f, 0.36f, 0.39f);
 
         Font font;
         RectTransform safeArea;

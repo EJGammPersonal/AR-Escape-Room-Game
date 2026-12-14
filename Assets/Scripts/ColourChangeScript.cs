@@ -7,52 +7,43 @@ public class ColourChangeScript : MonoBehaviour
     public bool BlueAdd;
     public bool YellowAdd;
     public GameObject CorrosiveVial;
+    public ProgressCheck progressCheck;
     // Start is called once before the first execution of Update after the MonoBehaviour is created
 
     // Update is called once per frame
     void OnTriggerEnter(Collider collider)
     {
-        if(collider.gameObject.CompareTag("Red") && RedAdd == false)
-            {   
-                Debug.Log("Red Added");
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(255, 0, 0);
-                RedAdd = true;
-            }
-        if(collider.gameObject.CompareTag("Green"))
-            {   
-                Debug.Log("Green Added");
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(0, 255, 0);
-                RedAdd = false;
-                BlueAdd = false;
-                YellowAdd = false;
-            }
-        if(collider.gameObject.CompareTag("Blue") && (RedAdd = true) && (BlueAdd = false))
-            {   
-                Debug.Log("Blue Added");
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(255, 0, 255);
-                BlueAdd = true;
-            }
-        else if(collider.gameObject.CompareTag("Blue") && (RedAdd = false))
-            {
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(0, 0, 255);
-                RedAdd = false;
-                BlueAdd = false;
-                YellowAdd = false;
-            }
-            
-        if(collider.gameObject.CompareTag("Yellow") && (RedAdd = true) && (BlueAdd = true) && (YellowAdd = false))
-            {   
-                Debug.Log("Yellow Added");
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(150, 50, 25);
-                YellowAdd = true;
-                CorrosiveVial.SetActive(true);
-            }
-        else if(collider.gameObject.CompareTag("Yellow") && (RedAdd = false) && (BlueAdd = true) || (RedAdd = false) && (BlueAdd = false))
-            {
-                CauldronPot.GetComponent<Renderer>().material.color = new Color(255, 255, 10);
-                RedAdd = false;
-                BlueAdd = false;
-                YellowAdd = false;
-            }
+        if (collider.gameObject.CompareTag("Red"))
+        {
+            Debug.Log("Red Added");
+            CauldronPot.GetComponent<Renderer>().material.color = Color.red;
+            RedAdd = true;
+            BlueAdd = false;
+            YellowAdd = false;
+            CorrosiveVial.SetActive(false);
+        }
+        else if (collider.gameObject.CompareTag("Blue") && RedAdd && !BlueAdd)
+        {
+            Debug.Log("Blue Added");
+            CauldronPot.GetComponent<Renderer>().material.color = Color.magenta;
+            BlueAdd = true;
+        }
+        else if (collider.gameObject.CompareTag("Yellow") && RedAdd && BlueAdd && !YellowAdd)
+        {
+            Debug.Log("Yellow Added");
+            CauldronPot.GetComponent<Renderer>().material.color = new Color(0.59f, 0.20f, 0.10f);
+            YellowAdd = true;
+            CorrosiveVial.SetActive(true);
+            progressCheck.potionCrafted = true;
+        }
+        else if (collider.gameObject.CompareTag("Green"))
+        {
+            Debug.Log("Green Added");
+            CauldronPot.GetComponent<Renderer>().material.color = Color.green;
+            RedAdd = false;
+            BlueAdd = false;
+            YellowAdd = false;
+            CorrosiveVial.SetActive(false);
+        }
     }
 }
