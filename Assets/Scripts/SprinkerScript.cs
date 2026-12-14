@@ -7,33 +7,46 @@ public class SprinkerScript : MonoBehaviour
     [SerializeField] private GameObject objectToDeactivate;
     [SerializeField] private GameObject objectToActivate;
     [SerializeField] private Transform teleportDestination;
-
+ 
     private void OnTriggerEnter(Collider other)
     {
-        Transform touchedObject = other.transform.root;
-
-        if (smokingBall != null && touchedObject.gameObject == smokingBall)
+        if (smokingBall == null)
         {
-            if (sound != null)
-                sound.Play();
+            return;
+        }
 
-            if (objectToDeactivate != null && objectToActivate != null)
+        if (other.gameObject != smokingBall && !other.transform.IsChildOf(smokingBall.transform))
+        {
+            if (teleportDestination != null)
             {
-                objectToActivate.transform.SetPositionAndRotation(
-                    objectToDeactivate.transform.position,
-                    objectToDeactivate.transform.rotation);
+                other.transform.SetPositionAndRotation(
+                    teleportDestination.position,
+                    teleportDestination.rotation);
             }
-
-            if (objectToDeactivate != null)
-                objectToDeactivate.SetActive(false);
-
-            if (objectToActivate != null)
-                objectToActivate.SetActive(true);
 
             return;
         }
 
-        if (teleportDestination != null)
-            touchedObject.position = teleportDestination.position;
+        if (sound != null)
+        {
+            sound.Play();
+        }
+
+        if (objectToDeactivate != null && objectToActivate != null)
+        {
+            objectToActivate.transform.SetPositionAndRotation(
+                objectToDeactivate.transform.position,
+                objectToDeactivate.transform.rotation);
+        }
+
+        if (objectToDeactivate != null)
+        {
+            objectToDeactivate.SetActive(false);
+        }
+
+        if (objectToActivate != null)
+        {
+            objectToActivate.SetActive(true);
+        }
     }
 }

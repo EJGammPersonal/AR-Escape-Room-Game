@@ -7,6 +7,7 @@ public class CodeGenerationScript : MonoBehaviour
         public TMP_Text SafeText;
         public int SafeInt;
         public int SafeCode;
+        public KeypadScript keypadScript;
 
     public void Awake()
     {
@@ -14,10 +15,16 @@ public class CodeGenerationScript : MonoBehaviour
         SafeInt = Random.Range(1000, 10000);
         SafeText.text = $"{SafeInt}";
         SafeCode = SafeInt;
+       
     }
 
     public int GetGeneratedCode()
     {
         return SafeCode;
+    }
+
+    public void Update()
+    {
+        SafeCode = SafeInt;
     }
 }

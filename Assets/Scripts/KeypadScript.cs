@@ -6,6 +6,7 @@ public class KeypadScript : MonoBehaviour
 {
 	[Header("Code")]
 	[SerializeField] private CodeGenerationScript codeGenerator;
+	[SerializeField] private TMP_Text enteredCodeText;
 
 	[Header("AR input")]
 	[SerializeField] private Camera arCamera;
@@ -21,7 +22,8 @@ public class KeypadScript : MonoBehaviour
 	[SerializeField] private GameObject objectToEnable;
     public ProgressCheck progressCheck;
 	private string enteredCode = string.Empty;
-	private int password;
+	private string password = string.Empty;
+	private bool passwordReady;
 	private bool isComplete;
 
 	private void Start()
@@ -29,20 +31,26 @@ public class KeypadScript : MonoBehaviour
 		if (arCamera == null)
 			arCamera = Camera.main;
 
-		if (codeGenerator != null)
-			password = codeGenerator.GetGeneratedCode();
-		else
+		if (codeGenerator == null)
 			Debug.LogError("Assign a CodeGenerationScript to the keypad.", this);
+		else
+			TryInitializePassword();
 
 		if (objectToEnable != null)
 			objectToEnable.SetActive(false);
+
+		if (enteredCodeText != null)
+			enteredCodeText.text = string.Empty;
 
 		SetLightCount(0, waitingColor);
 	}
 
 	private void Update()
 	{
-		if (isComplete || arCamera == null)
+		if (!passwordReady)
+			TryInitializePassword();
+
+		if (isComplete || !passwordReady || arCamera == null)
 			return;
 
 		Vector2 screenPosition;
@@ -68,18 +76,35 @@ public class KeypadScript : MonoBehaviour
 		}
 	}
 
+	private void TryInitializePassword()
+	{
+		if (codeGenerator == null)
+			return;
+
+		// The generator may not have run Awake yet. Keep waiting until it has
+		// produced a valid four-digit code instead of reading the text too early.
+		int generatedCode = codeGenerator.GetGeneratedCode();
+		if (generatedCode < 1000 || generatedCode > 9999)
+			return;
+
+		password = generatedCode.ToString("D4");
+		passwordReady = true;
+	}
+
 	private void PressKey(char key)
 	{
 		if (isComplete || enteredCode.Length >= 4 || key < '0' || key > '9')
 			return;
 
 		enteredCode += key;
+		if (enteredCodeText != null)
+			enteredCodeText.text = enteredCode;
 		SetLightCount(enteredCode.Length, pressedColor);
 
 		if (enteredCode.Length < 4)
 			return;
 
-		if (int.TryParse(enteredCode, out int enteredNumber) && enteredNumber == password)
+		if (enteredCode == password)
 		{
 			isComplete = true;
 			SetLightCount(4, correctColor);
@@ -111,6 +136,8 @@ public class KeypadScript : MonoBehaviour
 	{
 		yield return new WaitForSeconds(incorrectResetDelay);
 		enteredCode = string.Empty;
+		if (enteredCodeText != null)
+			enteredCodeText.text = string.Empty;
 		SetLightCount(0, waitingColor);
 	}
 }
