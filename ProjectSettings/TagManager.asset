@@ -25,6 +25,9 @@ TagManager:
   - Shock
   - Magazine
   - CrystalBall
+  - Bucket
+  - FullBucket
+  - SteelBall
   layers:
   - Default
   - TransparentFX
